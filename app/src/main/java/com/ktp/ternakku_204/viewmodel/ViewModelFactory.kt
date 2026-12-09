@@ -25,6 +25,13 @@ object ViewModelFactory : ViewModelProvider.Factory {
         }
     }
 
+    fun provideHewanFormFactory(id: Int?): ViewModelProvider.Factory = viewModelFactory {
+        initializer {
+            val container = ternakApp().container
+            HewanFormViewModel(container.hewanRepository, id)
+        }
+    }
+
     override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T {
         return Factory.create(modelClass, extras)
     }
