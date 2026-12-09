@@ -16,6 +16,13 @@ object ViewModelFactory : ViewModelProvider.Factory {
         initializer {
             LoginViewModel(ternakApp().container.authRepository)
         }
+        initializer {
+            val container = ternakApp().container
+            HewanListViewModel(
+                hewanRepo = container.hewanRepository,
+                authRepo = container.authRepository
+            )
+        }
     }
 
     override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T {
