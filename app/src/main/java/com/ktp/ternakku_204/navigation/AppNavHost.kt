@@ -127,7 +127,7 @@ fun AppNavHost(
                 },
                 onNavigateToLogin = {
                     navController.navigate(Routes.LOGIN) {
-                        popUpTo(Routes.HEWAN_LIST) { inclusive = true }
+                        popUpTo(0) { inclusive = true }
                     }
                 }
             )
