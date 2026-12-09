@@ -17,6 +17,9 @@ object ViewModelFactory : ViewModelProvider.Factory {
             LoginViewModel(ternakApp().container.authRepository)
         }
         initializer {
+            RegisterViewModel(ternakApp().container.authRepository)
+        }
+        initializer {
             val container = ternakApp().container
             HewanListViewModel(
                 hewanRepo = container.hewanRepository,
