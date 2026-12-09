@@ -92,11 +92,19 @@ fun AppNavHost(
             PlaceholderScreen(text = "Register Screen (Placeholder)")
         }
 
-        composable(Routes.HEWAN_LIST) {
+        composable(Routes.HEWAN_LIST) { backStackEntry ->
             val hewanListViewModel: HewanListViewModel = viewModel(factory = ViewModelFactory)
             val listState by hewanListViewModel.listState.collectAsState()
             val query by hewanListViewModel.query.collectAsState()
             val visibleHewan by hewanListViewModel.visible.collectAsState()
+
+            val refresh = backStackEntry.savedStateHandle.get<Boolean>("refresh") ?: false
+            LaunchedEffect(refresh) {
+                if (refresh) {
+                    hewanListViewModel.load()
+                    backStackEntry.savedStateHandle.set("refresh", false)
+                }
+            }
 
             HewanListScreen(
                 listState = listState,
@@ -174,6 +182,7 @@ fun AppNavHost(
                     navController.popBackStack()
                 },
                 onSaveSuccess = {
+                    navController.previousBackStackEntry?.savedStateHandle?.set("refresh", true)
                     navController.popBackStack()
                 }
             )
