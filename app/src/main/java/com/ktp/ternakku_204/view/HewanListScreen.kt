@@ -84,7 +84,7 @@ fun HewanListScreen(
                     snackbarHostState.showSnackbar(event.text)
                 }
                 is com.ktp.ternakku_204.viewmodel.HewanListEvent.SessionExpired -> {
-                    snackbarHostState.showSnackbar("Sesi telah berakhir, silakan login kembali")
+                    snackbarHostState.showSnackbar("Sesi berakhir, silakan login kembali")
                     onNavigateToLogin()
                 }
                 is com.ktp.ternakku_204.viewmodel.HewanListEvent.LoggedOut -> {
