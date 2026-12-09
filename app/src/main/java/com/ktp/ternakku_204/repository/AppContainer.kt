@@ -9,7 +9,7 @@ interface AppContainer {
     val tokenManager: TokenManager
     val apiService: ApiService
     val authRepository: AuthRepository
-    // HewanRepository akan ditambahkan di tahap berikutnya
+    val hewanRepository: HewanRepository
 }
 
 class DefaultAppContainer(context: Context) : AppContainer {
@@ -23,5 +23,9 @@ class DefaultAppContainer(context: Context) : AppContainer {
 
     override val authRepository: AuthRepository by lazy {
         AuthRepository(apiService, tokenManager)
+    }
+
+    override val hewanRepository: HewanRepository by lazy {
+        HewanRepository(apiService)
     }
 }
