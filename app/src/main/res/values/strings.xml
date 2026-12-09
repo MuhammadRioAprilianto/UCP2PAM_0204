@@ -1,3 +1,35 @@
 <resources>
     <string name="app_name">ternakKu-204</string>
+    <string name="login_title">TernakKU</string>
+    <string name="login_subtitle">Masuk untuk mengelola data hewan ternak</string>
+    <string name="email_label">Email</string>
+    <string name="email_placeholder">contoh@email.com</string>
+    <string name="password_label">Password</string>
+    <string name="login_button">Login</string>
+    <string name="register_prompt">Belum punya akun? Daftar</string>
+    <string name="register_title">Registrasi Akun</string>
+    <string name="register_header">Buat Akun Baru</string>
+    <string name="register_subtitle">Daftar untuk mulai mengelola hewan ternak Anda</string>
+    <string name="username_label">Username</string>
+    <string name="username_placeholder">minimal 3 karakter tanpa spasi</string>
+    <string name="register_button">Daftar</string>
+    <string name="hewan_list_title">Daftar Hewan Ternak</string>
+    <string name="search_placeholder">Cari berdasarkan nama atau jenis...</string>
+    <string name="add_hewan">Tambah Hewan</string>
+    <string name="empty_data">Belum ada data</string>
+    <string name="not_found">Tidak ditemukan</string>
+    <string name="retry">Coba Lagi</string>
+    <string name="logout">Logout</string>
+    <string name="delete_title">Hapus Hewan</string>
+    <string name="cancel">Batal</string>
+    <string name="save">Simpan</string>
+    <string name="status_label">Status</string>
+    <string name="tersedia">Tersedia</string>
+    <string name="terjual">Terjual</string>
+    <string name="nama_hewan">Nama Hewan *</string>
+    <string name="jenis_hewan">Jenis Hewan *</string>
+    <string name="harga_hewan">Harga (Rp) *</string>
+    <string name="tanggal_lahir">Tanggal Lahir (YYYY-MM-DD)</string>
+    <string name="edit_hewan_title">Edit Hewan Ternak</string>
+    <string name="add_hewan_title">Tambah Hewan Ternak</string>
 </resources>
