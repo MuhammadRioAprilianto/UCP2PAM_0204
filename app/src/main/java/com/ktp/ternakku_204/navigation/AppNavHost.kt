@@ -21,7 +21,11 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.ktp.ternakku_204.repository.AuthRepository
+import com.ktp.ternakku_204.view.HewanFormScreen
+import com.ktp.ternakku_204.view.HewanListScreen
 import com.ktp.ternakku_204.view.LoginScreen
+import com.ktp.ternakku_204.viewmodel.HewanFormViewModel
+import com.ktp.ternakku_204.viewmodel.HewanListViewModel
 import com.ktp.ternakku_204.viewmodel.LoginViewModel
 import com.ktp.ternakku_204.viewmodel.ViewModelFactory
 import kotlinx.coroutines.flow.first
@@ -89,7 +93,36 @@ fun AppNavHost(
         }
 
         composable(Routes.HEWAN_LIST) {
-            PlaceholderScreen(text = "Daftar Hewan Ternak (Placeholder)")
+            val hewanListViewModel: HewanListViewModel = viewModel(factory = ViewModelFactory)
+            val listState by hewanListViewModel.listState.collectAsState()
+            val query by hewanListViewModel.query.collectAsState()
+            val visibleHewan by hewanListViewModel.visible.collectAsState()
+
+            HewanListScreen(
+                listState = listState,
+                query = query,
+                visibleHewan = visibleHewan,
+                events = hewanListViewModel.events,
+                onQueryChange = hewanListViewModel::onQueryChange,
+                onLoad = hewanListViewModel::load,
+                onAddClick = {
+                    navController.navigate(Routes.hewanForm())
+                },
+                onEditClick = { id ->
+                    navController.navigate(Routes.hewanForm(id))
+                },
+                onDeleteClick = { id ->
+                    hewanListViewModel.delete(id)
+                },
+                onLogoutClick = {
+                    hewanListViewModel.logout()
+                },
+                onNavigateToLogin = {
+                    navController.navigate(Routes.LOGIN) {
+                        popUpTo(Routes.HEWAN_LIST) { inclusive = true }
+                    }
+                }
+            )
         }
 
         composable(
@@ -101,13 +134,49 @@ fun AppNavHost(
                 }
             )
         ) { backStackEntry ->
-            val hewanId = backStackEntry.arguments?.getInt(Routes.ARG_HEWAN_ID) ?: -1
-            val label = if (hewanId != -1) {
-                "Form Edit Hewan #$hewanId (Placeholder)"
-            } else {
-                "Form Tambah Hewan (Placeholder)"
-            }
-            PlaceholderScreen(text = label)
+            val hewanIdArg = backStackEntry.arguments?.getInt(Routes.ARG_HEWAN_ID) ?: -1
+            val hewanId = if (hewanIdArg == -1) null else hewanIdArg
+
+            val hewanFormViewModel: HewanFormViewModel = viewModel(
+                factory = ViewModelFactory.provideHewanFormFactory(hewanId)
+            )
+
+            val nama by hewanFormViewModel.nama.collectAsState()
+            val jenis by hewanFormViewModel.jenis.collectAsState()
+            val harga by hewanFormViewModel.harga.collectAsState()
+            val tanggalLahir by hewanFormViewModel.tanggalLahir.collectAsState()
+            val status by hewanFormViewModel.status.collectAsState()
+            val namaError by hewanFormViewModel.namaError.collectAsState()
+            val jenisError by hewanFormViewModel.jenisError.collectAsState()
+            val hargaError by hewanFormViewModel.hargaError.collectAsState()
+            val tanggalError by hewanFormViewModel.tanggalError.collectAsState()
+            val saveState by hewanFormViewModel.saveState.collectAsState()
+
+            HewanFormScreen(
+                isEdit = hewanId != null,
+                nama = nama,
+                jenis = jenis,
+                harga = harga,
+                tanggalLahir = tanggalLahir,
+                status = status,
+                namaError = namaError,
+                jenisError = jenisError,
+                hargaError = hargaError,
+                tanggalError = tanggalError,
+                saveState = saveState,
+                onNamaChange = hewanFormViewModel::onNamaChange,
+                onJenisChange = hewanFormViewModel::onJenisChange,
+                onHargaChange = hewanFormViewModel::onHargaChange,
+                onTanggalLahirChange = hewanFormViewModel::onTanggalLahirChange,
+                onStatusChange = hewanFormViewModel::onStatusChange,
+                onSaveClick = hewanFormViewModel::save,
+                onNavigateBack = {
+                    navController.popBackStack()
+                },
+                onSaveSuccess = {
+                    navController.popBackStack()
+                }
+            )
         }
     }
 }
