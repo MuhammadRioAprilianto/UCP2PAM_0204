@@ -2,7 +2,11 @@ package com.ktp.ternakku_204.navigation
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -24,9 +28,11 @@ import com.ktp.ternakku_204.repository.AuthRepository
 import com.ktp.ternakku_204.view.HewanFormScreen
 import com.ktp.ternakku_204.view.HewanListScreen
 import com.ktp.ternakku_204.view.LoginScreen
+import com.ktp.ternakku_204.view.RegisterScreen
 import com.ktp.ternakku_204.viewmodel.HewanFormViewModel
 import com.ktp.ternakku_204.viewmodel.HewanListViewModel
 import com.ktp.ternakku_204.viewmodel.LoginViewModel
+import com.ktp.ternakku_204.viewmodel.RegisterViewModel
 import com.ktp.ternakku_204.viewmodel.ViewModelFactory
 import kotlinx.coroutines.flow.first
 
@@ -63,33 +69,76 @@ fun AppNavHost(
         startDestination = resolvedStart,
         modifier = modifier
     ) {
-        composable(Routes.LOGIN) {
+        composable(Routes.LOGIN) { backStackEntry ->
             val loginViewModel: LoginViewModel = viewModel(factory = ViewModelFactory)
             val email by loginViewModel.email.collectAsState()
             val password by loginViewModel.password.collectAsState()
             val loginState by loginViewModel.loginState.collectAsState()
+            val snackbarHostState = remember { SnackbarHostState() }
 
-            LoginScreen(
-                email = email,
-                password = password,
-                loginState = loginState,
-                onEmailChange = loginViewModel::onEmailChange,
-                onPasswordChange = loginViewModel::onPasswordChange,
-                onLoginClick = loginViewModel::onLogin,
-                onNavigateToRegister = {
-                    navController.navigate(Routes.REGISTER)
-                },
-                onLoginSuccess = {
-                    loginViewModel.resetState()
-                    navController.navigate(Routes.HEWAN_LIST) {
-                        popUpTo(Routes.LOGIN) { inclusive = true }
-                    }
+            val loginMessage = backStackEntry.savedStateHandle.get<String>("login_message")
+            LaunchedEffect(loginMessage) {
+                if (!loginMessage.isNullOrBlank()) {
+                    snackbarHostState.showSnackbar(loginMessage)
+                    backStackEntry.savedStateHandle.set("login_message", null)
                 }
-            )
+            }
+
+            Scaffold(
+                modifier = Modifier.fillMaxSize(),
+                snackbarHost = { SnackbarHost(snackbarHostState) }
+            ) { innerPadding ->
+                LoginScreen(
+                    email = email,
+                    password = password,
+                    loginState = loginState,
+                    onEmailChange = loginViewModel::onEmailChange,
+                    onPasswordChange = loginViewModel::onPasswordChange,
+                    onLoginClick = loginViewModel::onLogin,
+                    onNavigateToRegister = {
+                        navController.navigate(Routes.REGISTER)
+                    },
+                    onLoginSuccess = {
+                        loginViewModel.resetState()
+                        navController.navigate(Routes.HEWAN_LIST) {
+                            popUpTo(Routes.LOGIN) { inclusive = true }
+                        }
+                    },
+                    modifier = Modifier.padding(innerPadding)
+                )
+            }
         }
 
         composable(Routes.REGISTER) {
-            PlaceholderScreen(text = "Register Screen (Placeholder)")
+            val registerViewModel: RegisterViewModel = viewModel(factory = ViewModelFactory)
+            val username by registerViewModel.username.collectAsState()
+            val email by registerViewModel.email.collectAsState()
+            val password by registerViewModel.password.collectAsState()
+            val usernameError by registerViewModel.usernameError.collectAsState()
+            val emailError by registerViewModel.emailError.collectAsState()
+            val passwordError by registerViewModel.passwordError.collectAsState()
+            val registerState by registerViewModel.registerState.collectAsState()
+
+            RegisterScreen(
+                username = username,
+                email = email,
+                password = password,
+                usernameError = usernameError,
+                emailError = emailError,
+                passwordError = passwordError,
+                registerState = registerState,
+                onUsernameChange = registerViewModel::onUsernameChange,
+                onEmailChange = registerViewModel::onEmailChange,
+                onPasswordChange = registerViewModel::onPasswordChange,
+                onRegisterClick = registerViewModel::register,
+                onNavigateBack = {
+                    navController.popBackStack()
+                },
+                onRegisterSuccess = { message ->
+                    navController.previousBackStackEntry?.savedStateHandle?.set("login_message", message)
+                    navController.popBackStack()
+                }
+            )
         }
 
         composable(Routes.HEWAN_LIST) { backStackEntry ->
