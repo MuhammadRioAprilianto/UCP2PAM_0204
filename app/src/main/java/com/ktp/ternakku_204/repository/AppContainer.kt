@@ -8,7 +8,8 @@ import com.ktp.ternakku_204.util.TokenManager
 interface AppContainer {
     val tokenManager: TokenManager
     val apiService: ApiService
-    // AuthRepository dan HewanRepository akan ditambahkan setelah repository dibuat
+    val authRepository: AuthRepository
+    // HewanRepository akan ditambahkan di tahap berikutnya
 }
 
 class DefaultAppContainer(context: Context) : AppContainer {
@@ -18,5 +19,9 @@ class DefaultAppContainer(context: Context) : AppContainer {
 
     override val apiService: ApiService by lazy {
         RetrofitClient.create(tokenManager)
+    }
+
+    override val authRepository: AuthRepository by lazy {
+        AuthRepository(apiService, tokenManager)
     }
 }
